@@ -103,7 +103,7 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-Model 2 has the highest adjusted R-squared value. I started by including the three variables with a p-value less than 0.05, and this model was equal to the full model. Then, I tested out switching out different variables and found that it was most effective to include all of them except for pct_bachelors_higher and population. Model 3, which technically has the same ratio of statistically significantly and non-statistically significant variables has the lowest Adjusted R-squared. 
+Model 2 has the highest adjusted R-squared value. I started by including the three variables with a p-value less than 0.05, and this model was equal to the full model. Then, I tested out switching out different variables and found that it was most effective to include all of them except for pct_bachelors_higher and population. Model 3, which technically has the same ratio of statistically significantly and non-statistically significant variables as the full model has the lowest Adjusted R-squared. 
 
 ```{r}
 # Model 2
@@ -155,4 +155,4 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
-ANSWER HERE
+I could use this analysis to better cover an election or voter participation. Instead of just stating the percentage of voter turnout, I could explain how different variables were correlated with a higher or lower voter turnout. I would most likely mention there was a positive correlation between percentage of white voters and voter turnout, and a negative correlation between unemployment and voter turnout. I find the unemployment correlation particularly interesting. One would think someone who wasn't working would have more time in their day to vote, but maybe there are other barriers these people are facing to vote. 
