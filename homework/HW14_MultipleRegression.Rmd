@@ -89,7 +89,7 @@ The coefficients tell us the estimated effect of each independent variable on th
 
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
-The median is 0.005. This is close to zero, which means the model is generally centered around the actual data points. 
+The model does seem to be pretty useful, but some variables are essentially dead weight, so it could be improved. The median is 0.005 (close to zero), which means the model is generally centered around the actual data points. Income, median age, and pct_white are the only variables with a p-value less than five, which means they are the only variables that are statistically significant. These three are all positive coefficients, and pct_white's coefficient of 0.1 seems to be the most meaningful compared to income's 9.66^-7 and median ages 3^-3. Residual standard error tells us that the model typically deviates by two percentages of voter turnout. The F-statistic has a p-value of 3^-6, which means the model as a whole is statistically significant. The adjusted R-squared is 0.8, which means 80% of the variability is explained by the model after accounting for the number of variables in this model.  
 
 ```{r}
 # Build initial model with all predictors
@@ -103,19 +103,31 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-ANSWER HERE
+Model 2 has the highest adjusted R-squared value. I started by including the three variables with a p-value less than 0.05, and this model was equal to the full model. Then, I tested out switching out different variables and found that it was most effective to include all of them except for pct_bachelors_higher and population. Model 3, which technically has the same ratio of statistically significantly and non-statistically significant variables has the lowest Adjusted R-squared. 
 
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+#model2test <- lm(turnout ~ income + median_age + pct_white, data = md_turnout)
+#summary(model2)
+
+#model2test <- lm(turnout ~ income + median_age + pct_white + pct_unemployed , data = md_turnout)
+#summary(model2)
+
+#model2test <- lm(turnout ~ income + median_age + pct_white + pct_bachelors_higher , data = md_turnout)
+#summary(model2)
+
+#model2 <- lm(turnout ~ income + median_age + pct_white + pct_unemployed + population , data = md_turnout)
+#summary(model2)
+
+model2 <- lm(turnout ~ income + median_age + pct_white + pct_unemployed, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~ pct_unemployed + median_age + pct_white + population, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~ income + pct_bachelors_higher + pct_unemployed + median_age, data = md_turnout)
 summary(model4)
 
 # Compare models
