@@ -85,7 +85,7 @@ combined_data |>
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "red") +
   labs(x = "Social Spending as GDP Per Capita", y = "Happiness Score",
-       title = "Countries' Happiness Score vs. Social Spending Per Capita")
+       title = "Countries' Happiness Score vs. GDP Per Capita")
 ```
 
 
@@ -104,7 +104,8 @@ Notes from 12/7:
 
 Notes from 12/9:
 - Edited the WHR dataset to have more columns, including log GDP per capita, so I can do a regression model on GDP per capita. 
-
+- Correlation between happiness score and GDP per capita is better than the social spending vs percentage of gdp graph. 
+- 
 
 
 Notes from 11/24:
