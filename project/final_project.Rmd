@@ -10,11 +10,11 @@ library(janitor)
 ```
 
 ```{r}
-read_csv("WHR26_2021.2.csv", col_select = 1:4) |> filter(!is.na(Year))
+read_csv("WHR26_more_data.csv", col_select = 1:5) |> filter(!is.na(Year))
 ```
 
 ```{r}
-happiness_ranking <- read_csv("WHR26_2021.2.csv")
+happiness_ranking <- read_csv("WHR26_more_data.csv")
 happiness_ranking <- clean_names(happiness_ranking)
 ```
 ```{r}
@@ -77,9 +77,33 @@ P-value: 0.006. This is statistically significant
 Adjusted R-Squared: 15.27%. This means that the social spending percentage is associated with a 15.27% variation in a country's happiness score. This seems like there is an impact but it is not very significant. 
 Coefficient: 0.04. This is positive which indicates that higher social spending goes with higher happiness scores. 0.04 is a very small coefficient, so the magnitude of this relationship is somewhat minimal. 
 
+12/9 Additions:
+
+```{r}
+combined_data |>
+  ggplot(aes(x = explained_by_log_gdp_per_capita, y = life_evaluation_3_year_average)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(x = "Social Spending as GDP Per Capita", y = "Happiness Score",
+       title = "Countries' Happiness Score vs. Social Spending Per Capita")
+```
+
+
+```{r}
+model <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita, data = combined_data)
+summary(model)
+
+```
+
+
+```
+
 Notes from 12/7:
 - Changed the column names. 
 - Changed my language in the model analysis. 
+
+Notes from 12/9:
+- Edited the WHR dataset to have more columns, including log GDP per capita, so I can do a regression model on GDP per capita. 
 
 
 
