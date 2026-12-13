@@ -7,7 +7,7 @@ output: html_document
 ```{r}
 library(tidyverse)
 library(janitor)
-install.packages("corrplot")
+library(corrplot)
 ```
 
 ```{r}
