@@ -1,0 +1,229 @@
+---
+title: "final_project_submission"
+output: html_document
+---
+
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(corrplot)
+```
+
+I loaded "corrplot" because there was an error visualization matrix that said "corrplot" could not be found. I found this webpage (https://cran.r-project.org/web/packages/corrplot/vignettes/corrplot-intro.html) that showed loading the corrplot library. Once I added this, the project ran without errors. 
+
+
+I loaded the World Happiness Report document that includes countries' happiness scores (life_evaluation_three_year_average) and other data, such as GDP Per Capita. I selected the first five columns to display the desired information. 
+```{r}
+read_csv("WHR26_more_data.csv", col_select = 1:5) |> filter(!is.na(Year))
+```
+According to the World Happiness Report, "Our global happiness ranking is based on a single question that asks people to evaluate the quality of their life on a 0–10 scale." I base the happiness score based off of the column, life_evaluation_three_year_average, that averages the scores over three years. 
+
+I named the WHR, "happiness_ranking" and cleaned the names of columns to get rid of spaces and capitalization. 
+```{r}
+happiness_ranking <- read_csv("WHR26_more_data.csv")
+happiness_ranking <- clean_names(happiness_ranking)
+```
+I loaded a dataset on social spending as a percentage of a country's GDP. I want to compare countries' social spending in comparison to their happiness score. My original hypothesis: A higher happiness score is associated with higher social spending as percentage of GDP, among countries with publicly available data.  
+```{r}
+social_spending <- read_csv("social_spending_2021.csv")
+social_spending <- clean_names(social_spending)
+```
+
+
+I combined happiness_ranking and social_spending to combine the data from both files. This dataset is called "combined_data." This data set compares data from 42 countries in 2021. 
+```{r}
+combined_data <- happiness_ranking |> inner_join(social_spending, join_by(country_name == country_name))
+```
+
+
+
+I ran these tests to get an idea about how the social spending data is distributed. 
+```{r}
+social_spending |> summarize (
+mean_social_spending = mean(social_spending_as_percentage_of_gdp),
+median_social_spending = median(social_spending_as_percentage_of_gdp),
+sd_social_spending = sd(social_spending_as_percentage_of_gdp)
+)
+```
+The mean and median are very close, which means that the data should not be extremely skewed and is somewhat symmetrical. The standard deviation of 5.9 percentage points indicates the majority of the data is clustered near the mean. 
+
+
+I created a histogram of social spending to visualize the data distribution and see where the mean falls within the dataset. 
+```{r}
+social_spending |> 
+  ggplot() + 
+  geom_histogram(aes(x = social_spending_as_percentage_of_gdp), binwidth = 2.5)+
+  geom_vline(aes(xintercept = mean(social_spending_as_percentage_of_gdp)), color = "red", linetype = "dashed", size = 1)+
+  geom_vline(aes(xintercept = mean(social_spending_as_percentage_of_gdp) - sd(social_spending_as_percentage_of_gdp)), color = "blue", linetype = "dashed", size = 1) +
+  geom_vline(aes(xintercept = mean(social_spending_as_percentage_of_gdp) + sd(social_spending_as_percentage_of_gdp)), color = "blue", linetype = "dashed", size = 1)
+  
+```
+This histogram shows that the data is pretty normally distributed. It is not perfect, but it generally follows a bell curve, and most of the data falls within 1 standard deviation of the mean. 
+
+
+##Scatterplot and Regression Model of Social Spending in relation to Happiness Score
+This scatterplot shows the relationship between the countries' happiness score and social spending. I wanted to see if there was a positive or negative correlation and how closely the points were to the line of best fit. 
+```{r}
+combined_data |>
+  ggplot(aes(x = social_spending_as_percentage_of_gdp, y = life_evaluation_3_year_average)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(x = "Social Spending as Percentage of GDP", y = "Happiness Score",
+       title = "Countries' Happiness Score vs. Social Spending")
+```
+The scatterplot shows a positive correlation between social spending and happiness score. The data is generally clustered around the line of best fit but is not very close. 
+
+
+I ran this regression model of happiness score and social spending to see if it was statistically significant and to see how much variation in happiness score the model explains. 
+```{r}
+model <- lm(life_evaluation_3_year_average ~ social_spending_as_percentage_of_gdp, data = combined_data)
+summary(model)
+
+happiness_model <- model
+```
+P-value: 0.006. This is statistically significant
+Adjusted R-Squared: 15.27%. This model using social spending percentage is associated with a 15.27% variation in a country's happiness score. This seems like there is an impact but it is not very significant. 
+Coefficient: 0.04. This is positive which indicates that higher social spending goes with higher happiness scores. For every increase in percentage of social spending, the happiness score increases by 0.04, which is meaningful. 
+
+
+##Scatterplot and Regression Model of GDP Per Capita in relation to Happiness Score
+This scatterplot shows the relationship between the countries' happiness score and GDP Per Capita. GDP Per Capita measures a country's Gross Domestic Product divided by its population and is measured by log GDP Per Capita. Using a logarithm is an easier way to evaluate GDP, especially over time (https://growthecon.com/StudyGuide/preliminaries/lines.html) I wanted to see if there was a positive or negative correlation and how closely the points were to the line of best fit. 
+```{r}
+combined_data |>
+  ggplot(aes(x = explained_by_log_gdp_per_capita, y = life_evaluation_3_year_average)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(x = "GDP Per Capita", y = "Happiness Score",
+       title = "Countries' Happiness Score vs. GDP Per Capita")
+```
+This scatterplot shows a more positive correlation between GDP Per Capita and Happiness Score than the correlation between Social Spending and Happiness Score. The points are also located more closely to the line of best fit in this scatterplot than the previous one. 
+
+
+I ran this regression model of happiness score and GDP Per Capita to see the statistically significance and to see how much variation in happiness score the model explains. 
+```{r}
+model <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita, data = combined_data)
+summary(model)
+
+```
+P-value: 3.43^-8 This is statistically significant. 
+Adjusted R-Squared: 52.55%. This model accounts for a 52.55% variation in a country's happiness score. This seems like there is a somewhat significant impact. This is 30 more percentage points significant than social spending as a percentage of GDP. 
+Coefficient: 3.13. This is positive which indicates that higher GDP per capita goes with a higher happiness score. This value means that a increase of 1 log GDP per capita is associated with an increase of 3 in happiness score.  
+
+##Regression model of Social Spending and GDP in comparison to Happiness Score
+I created this multiple regression model to evaluate the impact of social spending and how it affects the Adjusted R-Squared value when added with GDP per capita. 
+```{r}
+model <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + social_spending_as_percentage_of_gdp, data = combined_data)
+summary(model)
+```
+Interestingly, social spending has a p-value of 0.28 in this model, which means it is not statistically significant. GDP per capita has a p-value of 1.27^-06, so it is statistically significant. Additionally, the model's p-value is 1.694^-7, which means it is statistically significant as a whole. The adjusted R-squared value is 52.74%. Adding the social spending did not make the model much better. 
+
+
+
+I created a correlation matrix and scatterplots of happiness score, social spending, log GDP per capita, and a few other variables (listed below)
+Definitions for these variables come from this document (https://files.worldhappiness.report/WHR24_Statistical_Appendix.pdf?_gl=1*3ckmpq*_gcl_au*NTE5NTg4MDM4LjE3ODk0ODQ5MzU.)
+explained_by_generosity: Measured as the residual of regressing national average of response to the
+question “Have you donated money to a charity in the past month?” on GDP per capita."
+explained_by_freedom_to_make_life_choices: National average of responses to the question "Are you satisfied or dissatisfied with your freedom to choose what you do with your life?” 
+
+```{r}
+# Summary statistics
+summary(combined_data)
+
+# Create correlation matrix
+selected_vars <- combined_data |> 
+  select(life_evaluation_3_year_average, explained_by_log_gdp_per_capita, social_spending_as_percentage_of_gdp, explained_by_generosity, explained_by_freedom_to_make_life_choices)
+correlation_matrix <- cor(selected_vars)
+print(correlation_matrix)
+
+#Visualize correlation matrix
+corrplot(correlation_matrix, method = "circle")
+
+# Create scatterplots
+combined_data |>
+  pivot_longer(cols = c(explained_by_log_gdp_per_capita, social_spending_as_percentage_of_gdp, explained_by_generosity, explained_by_freedom_to_make_life_choices),
+               names_to = "variable", 
+               values_to = "value") |>
+  ggplot(aes(x = value, y = life_evaluation_3_year_average)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(title = "Relationship between predictors and happiness score",
+       y = "Happiness Score")
+```
+All of these factors are positively correlated. Happiness score (life evaluation) is most highly correlated with freedom to make life choices and log GDP per capita. I made this model to see how different factors were correlated happiness score and to each other. I find it interesting that freedom to make life choices is correlated to happiness score at about the same level as GDP per capita is correlated with happiness score. 
+
+
+I wanted to make a model with all of these components to see if it would have a higher Adjusted R-Squared value than the model with just social spending and GDP per capita. 
+```{r}
+initial_model <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + social_spending_as_percentage_of_gdp + explained_by_freedom_to_make_life_choices + explained_by_generosity, data = combined_data)
+summary(initial_model)
+```
+P value: Each factor is statistically significant. The model in total is statistically significant. P-value is 1.15^-12.  
+Adjusted R-squared: 78.41% -- 78.41% of the variability in happiness scores is explained by this model. This is 24 percentage points higher than the mutliple regression model with log GDP per capita and social spending. 
+Coefficients: Social spending has the lowest coefficient by far, but still contributes to the model. I tried running this model without social spending and the Adjusted R-squared was 76% and some of the P-Values become statistically insignificant. 
+
+
+I created this model comparison to see how different factors affected the Adjusted R-Squared value (or how how well the mode fits). 
+
+```{r}
+# Model 2
+model2 <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + social_spending_as_percentage_of_gdp + explained_by_generosity, data = combined_data)
+summary(model2)
+
+# Model 3
+model3 <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + social_spending_as_percentage_of_gdp + explained_by_generosity + explained_by_healthy_life_expectancy, data = combined_data)
+summary(model3)
+
+# Model 4
+model4 <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + explained_by_generosity + explained_by_freedom_to_make_life_choices, data = combined_data)
+summary(model4)
+
+# Model 5
+model5 <- lm(life_evaluation_3_year_average ~ explained_by_log_gdp_per_capita + explained_by_freedom_to_make_life_choices, data = combined_data)
+summary(model5)
+
+# Compare models
+cat("Model 1 (Full model) - Adjusted R-squared:", summary(initial_model)$adj.r.squared, "\n")
+cat("Model 2 - Adjusted R-squared:", summary(model2)$adj.r.squared, "\n")
+cat("Model 3 - Adjusted R-squared:", summary(model3)$adj.r.squared, "\n")
+cat("Model 4 - Adjusted R-squared:", summary(model4)$adj.r.squared, "\n")
+cat("Model 5 - Adjusted R-squared:", summary(model4)$adj.r.squared, "\n")
+
+# Create comparison chart
+model_names <- c("Full model", "Model 2", "Model 3", "Model 4", "Model 5")
+adj_r_squared <- c(summary(initial_model)$adj.r.squared,
+                   summary(model2)$adj.r.squared,
+                   summary(model3)$adj.r.squared,
+                   summary(model4)$adj.r.squared,
+                   summary(model5)$adj.r.squared)
+
+model_comparison <- data.frame(Model = model_names, Adjusted_R_squared = adj_r_squared)
+ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjusted_R_squared)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Model Comparison by Adjusted R-squared",
+       x = "Model")
+```
+
+This comparison was a way for me to make sure my that my model resulted in the highest possible adjusted r-squared value. Model 2 tests the "economic-only" factors (GDP per capita, social spending, generosity). Model 3 shows that healthy life expectancy is not very impactful. Model 4 shows that social spending does have positively effect the full model's impact. Model 5 shows that making a model with the factors that have the highest correlation with happiness score does not result in the best model. 
+
+##Final Story Pitch
+
+I would write a story about how there are many factors that can determine a country's happiness score and that freedom to make life choices and GDP per person are about equally correlated with a higher happiness score. I found that a model including GDP per capita, social spending as a percentage of GDP, freedom to make life choices, and generosity, had the most impact on a country's happiness score. Unlike, I had originally thought, social spending as a percentage of a country's GDP was not the most impactful on happiness score. GDP per person, which indicates wealth, was more positively correlated with happiness than social spending was. When creating the correlation matrix, I found that freedom to make life choices was correlated with happiness score at around the same level as GDP per person. Even though some variabls are more impactful than others, doing multiple regression with all of them created the highest predictor of variance in happiness score. 
+
+Potential problems: 
+- My story only includes data on 42 of the 195 countries. I would need to make sure to not generalize this to the entire globe. 
+- There are lots of things to explain (happiness score, log GDP per capita, how freedom to make life choices was calculated, how generosity was calculated). I don't want the article to be too confusing or boring. 
+- Freedom to make life choices could be a result of the political system and civil rights but also economic mobility. If you have more money, you have more freedom to make life choices.  
+
+Reporting plan: 
+- I would contact an official at the World Happiness Report to better understand their process so I can confidently explain the data. 
+- Contact officials from a few countries with high and low happiness scores. Do they think these scores are representative of their country?
+- Also interview "regular" citizens from these countries. How do they perceive the happiness scores? 
+- I might search for a different dataset on social spending that includes information about more countries. 
+- Find some outlier countries. Are there countries with higher GDP per person, but low happiness scores? 
+- Research a few notable countries' political system, economic system, or other way of life. 
+- This story would definitely involve data visualization. I think including a map with different options to show different variable would be interesting. Maybe they could be color coded for different ranges of the variables: happiness score, social spending, GDP per capita, generosity, freedom to make life choices. This would be like a drop down where you could select to see happiness score, and then change the visualization to show generosity. 
+
+
